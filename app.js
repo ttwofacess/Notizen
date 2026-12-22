@@ -1,13 +1,8 @@
+import { COLORS, getColorValue } from './js/colors.js'
+import { normalize, formatRelative } from './js/format.js'
+
     const STORAGE_KEY = 'offline-notes'
     const CACHE_PREFIX = 'notas-offline-'
-    const COLORS = {
-      amarillo: '#fff3b0',
-      rosa: '#ffd9e2',
-      verde: '#d6f5dd',
-      azul: '#d8e9ff',
-      morado: '#e9ddff',
-      blanco: '#ffffff'
-    }
     const EXAMPLE_NOTES = [
       { title: '👋 ¡Bienvenido!', content: 'Esta app funciona sin conexión.\n\nLas notas se guardan en tu navegador (localStorage) y los archivos de la app en la Cache API gracias a un Service Worker.', color: 'amarillo' },
       { title: '✈️ Prueba el modo avión', content: 'Abre DevTools → Application → Service Workers y marca «Offline» (o desconecta el WiFi). Recarga la página: ¡seguirá funcionando!', color: 'azul' },
@@ -38,8 +33,6 @@
     const $toast = document.querySelector('#toast')
     const $toastText = document.querySelector('#toast-text')
     const $toastUndo = document.querySelector('#toast-undo')
-
-    const relativeTime = new Intl.RelativeTimeFormat('es', { numeric: 'auto' })
 
     let notes = loadNotes()
     let editingId = null
@@ -81,19 +74,6 @@
 
     // --- Render ---
 
-    function normalize(text) {
-      return text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-    }
-
-    function formatRelative(timestamp) {
-      const seconds = Math.round((timestamp - Date.now()) / 1000)
-      const units = [['day', 86400], ['hour', 3600], ['minute', 60]]
-      for (const [unit, size] of units) {
-        if (Math.abs(seconds) >= size) return relativeTime.format(Math.round(seconds / size), unit)
-      }
-      return 'ahora mismo'
-    }
-
     function renderNotes() {
       const query = normalize($search.value.trim())
       const visible = notes
@@ -113,7 +93,7 @@
         article.className = 'note'
         article.tabIndex = 0
         article.dataset.id = note.id
-        article.style.setProperty('--note-color', COLORS[note.color] ?? COLORS.blanco)
+        article.style.setProperty('--note-color', getColorValue(note.color))
 
         const title = document.createElement('h2')
         title.textContent = note.title || 'Sin título'
@@ -153,7 +133,7 @@
       $content.value = note.content
       const color = COLORS[note.color] ? note.color : 'blanco'
       $colors.querySelector(`input[value="${color}"]`).checked = true
-      $editor.style.setProperty('--note-color', COLORS[color])
+      $editor.style.setProperty('--note-color', getColorValue(color))
       $saved.textContent = ''
       $editor.showModal()
       if (!note.title && !note.content) $title.focus()
@@ -323,7 +303,7 @@
     $content.addEventListener('input', () => updateEditingNote({ content: $content.value }))
     $colors.addEventListener('change', (event) => {
       updateEditingNote({ color: event.target.value })
-      $editor.style.setProperty('--note-color', COLORS[event.target.value])
+      $editor.style.setProperty('--note-color', getColorValue(event.target.value))
     })
 
     document.querySelector('#delete-note').addEventListener('click', () => {
