@@ -1,0 +1,32 @@
+.colors {
+  display: flex;
+  gap: 6px;
+}
+
+.colors label {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--swatch);
+  border: 2px solid #00000022;
+  cursor: pointer;
+}
+
+.colors input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.colors label:has(input:checked) {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px #fff inset;
+}
+
+.colors label:has(input:focus-visible) {
+  outline: 2px solid var(--info);
+  outline-offset: 2px;
+}
