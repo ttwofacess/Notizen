@@ -1,0 +1,13 @@
+.offline-banner {
+  display: none;
+  margin: -8px 0 16px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fff1f0;
+  color: #9f1c1c;
+  font-size: 14px;
+}
+
+body.is-offline .offline-banner {
+  display: block;
+}
