@@ -1,0 +1,29 @@
+button {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  padding: 8px 14px;
+  transition: background .15s, transform .1s, box-shadow .15s;
+}
+
+button:active {
+  transform: scale(.97);
+}
+
+.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.primary:hover {
+  box-shadow: 0 6px 18px #f5b30155;
+}
+
+.danger {
+  color: var(--warn);
+}
