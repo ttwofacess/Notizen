@@ -18,12 +18,13 @@
   como una versión nueva y repite el ciclo. Por eso versionamos la caché.
 */
 const CACHE_PREFIX = 'notas-offline-'
-const CACHE_NAME = `${CACHE_PREFIX}v1`
+const CACHE_NAME = `${CACHE_PREFIX}v2`
 
 // Rutas relativas: así funciona aunque la app viva en una subcarpeta
 const ASSETS = [
   './',
   './index.html',
+  './styles.css',
   './manifest.webmanifest',
   './icon.svg'
 ]
