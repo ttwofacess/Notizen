@@ -1,16 +1,8 @@
 import { COLORS, getColorValue } from './js/colors.js'
 import { normalize, formatRelative } from './js/format.js'
+import * as store from './js/store.js'
 
-    const STORAGE_KEY = 'offline-notes'
     const CACHE_PREFIX = 'notas-offline-'
-    const EXAMPLE_NOTES = [
-      { title: '👋 ¡Bienvenido!', content: 'Esta app funciona sin conexión.\n\nLas notas se guardan en tu navegador (localStorage) y los archivos de la app en la Cache API gracias a un Service Worker.', color: 'amarillo' },
-      { title: '✈️ Prueba el modo avión', content: 'Abre DevTools → Application → Service Workers y marca «Offline» (o desconecta el WiFi). Recarga la página: ¡seguirá funcionando!', color: 'azul' },
-      { title: '📲 Instálala', content: 'Si tu navegador lo permite aparecerá el botón «Instalar app» arriba. Se abrirá en su propia ventana, como una app nativa.', color: 'verde' },
-      { title: '🛒 Lista de la compra', content: '- Leche\n- Pan\n- Café\n- Tomates\n- Aguacates', color: 'rosa' },
-      { title: '💡 Idea', content: 'Terminar los 100 proyectos de JavaScript 🚀', color: 'morado' },
-      { title: '📚 Para leer', content: 'Ciclo de vida del Service Worker: install → waiting → activate → fetch', color: 'blanco' }
-    ]
     const SW_STATES = {
       installing: ['Instalando…', 'busy'],
       installed: ['Instalado, esperando…', 'busy'],
@@ -34,49 +26,22 @@ import { normalize, formatRelative } from './js/format.js'
     const $toastText = document.querySelector('#toast-text')
     const $toastUndo = document.querySelector('#toast-undo')
 
-    let notes = loadNotes()
     let editingId = null
     let deferredInstallPrompt = null
     let lastDeleted = null
     let toastTimer = null
 
-    // --- Datos ---
+    // --- Persistencia ---
 
-    function createExampleNotes() {
-      const now = Date.now()
-      return EXAMPLE_NOTES.map((note, index) => ({
-        id: crypto.randomUUID?.() ?? String(now + index),
-        ...note,
-        createdAt: now - index * 3_600_000,
-        updatedAt: now - index * 3_600_000
-      }))
-    }
-
-    function loadNotes() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
-        if (Array.isArray(saved)) return saved
-      } catch { }
-      return createExampleNotes()
-    }
-
-    function saveNotes() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(notes))
-      } catch {
-        showToast('⚠️ No se pudo guardar (almacenamiento lleno o bloqueado)')
-      }
-    }
-
-    function getNote(id) {
-      return notes.find(note => note.id === id)
+    function commit(ok) {
+      if (!ok) showToast('⚠️ No se pudo guardar (almacenamiento lleno o bloqueado)')
     }
 
     // --- Render ---
 
     function renderNotes() {
       const query = normalize($search.value.trim())
-      const visible = notes
+      const visible = store.getAllNotes()
         .filter(note => !query || normalize(`${note.title} ${note.content}`).includes(query))
         .sort((a, b) => b.updatedAt - a.updatedAt)
 
@@ -126,7 +91,7 @@ import { normalize, formatRelative } from './js/format.js'
     }
 
     function openEditor(id) {
-      const note = getNote(id)
+      const note = store.getNote(id)
       if (!note) return
       editingId = id
       $title.value = note.title
@@ -140,37 +105,32 @@ import { normalize, formatRelative } from './js/format.js'
     }
 
     function updateEditingNote(changes) {
-      const note = getNote(editingId)
-      if (!note) return
-      Object.assign(note, changes, { updatedAt: Date.now() })
-      saveNotes()
+      const result = store.updateNote(editingId, changes)
+      if (!result.note) return
+      commit(result.ok)
       $saved.textContent = '✓ Guardado'
     }
 
     function createNote() {
-      const now = Date.now()
-      const note = { id: crypto.randomUUID?.() ?? String(now), title: '', content: '', color: 'amarillo', createdAt: now, updatedAt: now }
-      notes.push(note)
-      saveNotes()
+      const result = store.createNote()
+      commit(result.ok)
       renderNotes()
-      openEditor(note.id)
+      openEditor(result.note.id)
     }
 
     function deleteNote(id) {
-      const index = notes.findIndex(note => note.id === id)
-      if (index === -1) return
-      lastDeleted = notes[index]
-      notes.splice(index, 1)
-      saveNotes()
+      const result = store.removeNote(id)
+      if (!result.removed) return
+      lastDeleted = result.removed
+      commit(result.ok)
       renderNotes()
       showToast('Nota borrada', { undo: true })
     }
 
     function undoDelete() {
       if (!lastDeleted) return
-      notes.push(lastDeleted)
+      commit(store.restoreNote(lastDeleted).ok)
       lastDeleted = null
-      saveNotes()
       renderNotes()
       hideToast()
     }
@@ -313,12 +273,7 @@ import { normalize, formatRelative } from './js/format.js'
     })
 
     $editor.addEventListener('close', () => {
-      const note = getNote(editingId)
-      // Una nota nueva que se cierra vacía no merece la pena guardarla
-      if (note && !note.title.trim() && !note.content.trim()) {
-        notes = notes.filter(n => n.id !== note.id)
-        saveNotes()
-      }
+      commit(store.discardIfEmpty(editingId).ok)
       editingId = null
       renderNotes()
     })
@@ -337,13 +292,13 @@ import { normalize, formatRelative } from './js/format.js'
 
     // Si editas en otra pestaña, esta se actualiza sola
     window.addEventListener('storage', (event) => {
-      if (event.key !== STORAGE_KEY) return
-      notes = loadNotes()
+      if (event.key !== store.STORAGE_KEY) return
+      store.reload()
       renderNotes()
     })
 
     renderColorPicker()
     renderNotes()
-    saveNotes()
+    commit(store.persist())
     updateNetworkStatus()
     registerServiceWorker()
