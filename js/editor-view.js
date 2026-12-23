@@ -42,3 +42,7 @@ export function setSaved(text) {
 export function getFields() {
   return { title: $title.value, content: $content.value }
 }
+
+export function getRoot() {
+  return { title: $title, content: $content, colors: $colors }
+}

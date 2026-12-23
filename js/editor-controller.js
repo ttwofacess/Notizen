@@ -2,9 +2,7 @@ import * as store from './store.js'
 import * as editorView from './editor-view.js'
 
 const $editor = document.querySelector('#editor')
-const $title = document.querySelector('#note-title')
-const $content = document.querySelector('#note-content')
-const $colors = document.querySelector('#colors')
+const { title: $title, content: $content, colors: $colors } = editorView.getRoot()
 
 let editingId = null
 
