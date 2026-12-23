@@ -1,6 +1,7 @@
-import { COLORS, getColorValue } from './js/colors.js'
-import { normalize, formatRelative } from './js/format.js'
+import { getColorValue } from './js/colors.js'
 import * as store from './js/store.js'
+import * as notesView from './js/notes-view.js'
+import * as editorView from './js/editor-view.js'
 
     const CACHE_PREFIX = 'notas-offline-'
     const SW_STATES = {
@@ -40,68 +41,16 @@ import * as store from './js/store.js'
     // --- Render ---
 
     function renderNotes() {
-      const query = normalize($search.value.trim())
-      const visible = store.getAllNotes()
-        .filter(note => !query || normalize(`${note.title} ${note.content}`).includes(query))
-        .sort((a, b) => b.updatedAt - a.updatedAt)
-
-      if (!visible.length) {
-        const empty = document.createElement('p')
-        empty.className = 'empty'
-        empty.textContent = query ? `No hay notas que coincidan con «${$search.value}»` : 'No tienes notas. ¡Crea la primera!'
-        $notes.replaceChildren(empty)
-        return
-      }
-
-      $notes.replaceChildren(...visible.map(note => {
-        const article = document.createElement('article')
-        article.className = 'note'
-        article.tabIndex = 0
-        article.dataset.id = note.id
-        article.style.setProperty('--note-color', getColorValue(note.color))
-
-        const title = document.createElement('h2')
-        title.textContent = note.title || 'Sin título'
-        const content = document.createElement('p')
-        content.textContent = note.content
-        const time = document.createElement('time')
-        time.dateTime = new Date(note.updatedAt).toISOString()
-        time.textContent = `Editada ${formatRelative(note.updatedAt)}`
-        const remove = document.createElement('button')
-        remove.type = 'button'
-        remove.className = 'delete'
-        remove.setAttribute('aria-label', 'Borrar nota')
-        remove.textContent = '🗑'
-
-        article.append(title, content, time, remove)
-        return article
-      }))
+      notesView.renderNotes(store.getAllNotes(), $search.value.trim())
     }
 
     // --- Editor ---
-
-    function renderColorPicker() {
-      $colors.replaceChildren(...Object.entries(COLORS).map(([name, value]) => {
-        const label = document.createElement('label')
-        label.style.setProperty('--swatch', value)
-        label.title = name
-        label.innerHTML = `<input type="radio" name="color" value="${name}" aria-label="${name}">`
-        return label
-      }))
-    }
 
     function openEditor(id) {
       const note = store.getNote(id)
       if (!note) return
       editingId = id
-      $title.value = note.title
-      $content.value = note.content
-      const color = COLORS[note.color] ? note.color : 'blanco'
-      $colors.querySelector(`input[value="${color}"]`).checked = true
-      $editor.style.setProperty('--note-color', getColorValue(color))
-      $saved.textContent = ''
-      $editor.showModal()
-      if (!note.title && !note.content) $title.focus()
+      editorView.open(note)
     }
 
     function updateEditingNote(changes) {
@@ -297,7 +246,7 @@ import * as store from './js/store.js'
       renderNotes()
     })
 
-    renderColorPicker()
+    editorView.initColorPicker()
     renderNotes()
     commit(store.persist())
     updateNetworkStatus()
