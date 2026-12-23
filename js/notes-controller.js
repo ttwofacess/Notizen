@@ -64,7 +64,6 @@ export function init({ openEditor: open }) {
 
   document.querySelector('#new-note').addEventListener('click', create)
   $search.addEventListener('input', render)
-  toast.onUndo(undo)
 
   // Si editas en otra pestaña, esta se actualiza sola
   window.addEventListener('storage', (event) => {
