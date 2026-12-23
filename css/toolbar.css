@@ -1,0 +1,21 @@
+.toolbar {
+  display: flex;
+  gap: 12px;
+  margin: 24px 0 20px;
+}
+
+.toolbar input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 16px;
+  font: inherit;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  outline: none;
+}
+
+.toolbar input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px #f5b30133;
+}

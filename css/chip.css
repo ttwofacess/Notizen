@@ -1,0 +1,31 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.chip::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--chip-color, var(--muted));
+}
+
+.chip[data-state="ok"] {
+  --chip-color: var(--ok);
+}
+
+.chip[data-state="warn"] {
+  --chip-color: var(--warn);
+}
+
+.chip[data-state="busy"] {
+  --chip-color: var(--info);
+}

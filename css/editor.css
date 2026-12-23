@@ -1,0 +1,59 @@
+dialog {
+  width: min(560px, calc(100% - 32px));
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: var(--note-color, #fff);
+  box-shadow: 0 30px 80px #00000040;
+}
+
+dialog::backdrop {
+  background: #26231d66;
+  backdrop-filter: blur(3px);
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+
+.editor input,
+.editor textarea {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  outline: none;
+}
+
+.editor input {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.editor textarea {
+  min-height: 220px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.editor-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.editor-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.saved {
+  font-size: 12px;
+  color: #00000080;
+}
