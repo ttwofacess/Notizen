@@ -18,7 +18,7 @@
   como una versión nueva y repite el ciclo. Por eso versionamos la caché.
 */
 const CACHE_PREFIX = 'notas-offline-'
-const CACHE_NAME = `${CACHE_PREFIX}v5`
+const CACHE_NAME = `${CACHE_PREFIX}v6`
 
 // Rutas relativas: así funciona aunque la app viva en una subcarpeta
 const ASSETS = [
@@ -37,6 +37,7 @@ const ASSETS = [
   './css/editor.css',
   './css/color-picker.css',
   './css/toast.css',
+  './css/notes-transfer.css',
   './js/colors.js',
   './js/format.js',
   './js/store.js',
@@ -48,6 +49,8 @@ const ASSETS = [
   './js/install.js',
   './js/notes-controller.js',
   './js/editor-controller.js',
+  './js/notes-transfer.js',
+  './js/notes-transfer-controller.js',
   './js/app.js',
   './manifest.webmanifest',
   './icon.svg'

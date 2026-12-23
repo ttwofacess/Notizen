@@ -83,3 +83,56 @@ export function discardIfEmpty(id) {
 export function reload() {
   notes = loadNotes()
 }
+
+function readLatestNotes() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
+    if (Array.isArray(saved)) return saved
+  } catch { }
+  return notes.slice()
+}
+
+function planImport(currentNotes, importedNotes) {
+  const ids = new Set(currentNotes.map(note => note.id))
+  const candidates = currentNotes.slice()
+  let added = 0
+  let skipped = 0
+
+  for (const note of importedNotes) {
+    if (ids.has(note.id)) {
+      skipped++
+      continue
+    }
+    ids.add(note.id)
+    candidates.push(note)
+    added++
+  }
+
+  return { added, skipped, candidates }
+}
+
+export function previewImport(importedNotes) {
+  const { added, skipped } = planImport(readLatestNotes(), importedNotes)
+  return { added, skipped }
+}
+
+export function importNotes(importedNotes, expected = null) {
+  const plan = planImport(readLatestNotes(), importedNotes)
+
+  if (expected && (expected.added !== plan.added || expected.skipped !== plan.skipped)) {
+    return { ok: true, changed: true, added: plan.added, skipped: plan.skipped }
+  }
+
+  if (plan.added === 0) {
+    return { ok: true, changed: false, added: 0, skipped: plan.skipped }
+  }
+
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(plan.candidates))
+  } catch {
+    return { ok: false, error: 'No se pudo guardar (almacenamiento lleno o bloqueado)' }
+  }
+
+  notes = plan.candidates
+  return { ok: true, changed: false, added: plan.added, skipped: plan.skipped }
+}

@@ -1,0 +1,77 @@
+.toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.import-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 20px;
+}
+
+.import-form h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.import-file,
+.import-summary,
+.import-help,
+.import-error {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.import-file {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.import-summary {
+  font-size: 15px;
+}
+
+.import-help {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.import-error {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff1f0;
+  color: #9f1c1c;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.import-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+@media (max-width: 640px) {
+  .toolbar {
+    flex-wrap: wrap;
+  }
+
+  .toolbar > input[type="search"] {
+    flex-basis: 100%;
+  }
+
+  .toolbar-actions {
+    width: 100%;
+  }
+
+  .toolbar-actions button,
+  .import-actions button {
+    flex: 1 1 auto;
+  }
+}
