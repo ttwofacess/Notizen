@@ -2,6 +2,7 @@ import * as store from './store.js'
 import * as editorView from './editor-view.js'
 import * as editorController from './editor-controller.js'
 import * as notesController from './notes-controller.js'
+import * as notesTransferController from './notes-transfer-controller.js'
 import * as toast from './toast.js'
 import * as networkStatus from './network-status.js'
 import * as swStatus from './sw-status.js'
@@ -16,6 +17,10 @@ editorController.init({
   commit: notesController.commit
 })
 toast.onUndo(notesController.undo)
+notesTransferController.init({
+  render: notesController.render,
+  notify: toast.show
+})
 notesController.render()
 notesController.commit(store.persist())
 networkStatus.init()

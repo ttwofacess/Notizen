@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="css/editor.css">
   <link rel="stylesheet" href="css/color-picker.css">
   <link rel="stylesheet" href="css/toast.css">
+  <link rel="stylesheet" href="css/notes-transfer.css">
 </head>
 
 <body>
@@ -46,8 +47,12 @@
 
     <div class="toolbar">
       <input type="search" id="search" placeholder="Buscar notas…" aria-label="Buscar notas">
-      <button type="button" class="primary" id="new-note">＋ Nueva nota</button>
-      <input type="file" id="import-file" accept=".json,application/json" hidden>
+      <div class="toolbar-actions">
+        <button type="button" class="primary" id="new-note">＋ Nueva nota</button>
+        <button type="button" id="export-json">Exportar JSON</button>
+        <button type="button" id="import-json">Importar JSON</button>
+        <input type="file" id="import-file" accept=".json,application/json" hidden>
+      </div>
     </div>
 
     <p class="offline-banner" role="status">📴 Estás sin conexión. No pasa nada: la app se sirve desde la caché y tus notas se guardan igual.</p>
@@ -66,6 +71,20 @@
           <button type="button" class="danger" id="delete-note">🗑 Borrar</button>
           <button type="submit" class="primary">Listo</button>
         </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="import-dialog" aria-labelledby="import-dialog-title" aria-describedby="import-summary import-help">
+    <form class="import-form" id="import-form">
+      <h2 id="import-dialog-title">Importar notas</h2>
+      <p class="import-file" id="import-file-name"></p>
+      <p class="import-summary" id="import-summary" aria-live="polite"></p>
+      <p class="import-help" id="import-help">Las notas existentes se conservan sin cambios. Las notas con un identificador repetido se omiten. Tamaño máximo: 5 MiB.</p>
+      <p class="import-error" id="import-error" role="alert" hidden></p>
+      <div class="import-actions">
+        <button type="button" id="import-cancel">Cancelar</button>
+        <button type="submit" class="primary" id="import-confirm">Importar</button>
       </div>
     </form>
   </dialog>
