@@ -29,3 +29,40 @@ export function checkTransferFormat(data) {
 
   return { ok: true }
 }
+
+export function buildExportData(notes, now = new Date()) {
+  return {
+    format: TRANSFER_FORMAT,
+    version: TRANSFER_VERSION,
+    exportedAt: now.toISOString(),
+    notes: notes.map(note => ({
+      id: note.id,
+      title: note.title,
+      content: note.content,
+      color: note.color,
+      createdAt: note.createdAt,
+      updatedAt: note.updatedAt
+    }))
+  }
+}
+
+export function serializeExport(notes, now = new Date()) {
+  return JSON.stringify(buildExportData(notes, now), null, 2)
+}
+
+export function exportFilename(now = new Date()) {
+  return `notizen-notas-${now.toISOString().slice(0, 10)}.json`
+}
+
+export function downloadExport(notes, now = new Date()) {
+  const blob = new Blob([serializeExport(notes, now)], { type: 'application/json;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = exportFilename(now)
+  document.body.append(link)
+  link.click()
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 0)
+  return notes.length
+}
